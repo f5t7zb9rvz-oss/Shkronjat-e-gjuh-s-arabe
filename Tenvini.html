@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tenvini – prototip</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Montserrat:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fffdf9;--surface:#fff;--ink:#343c40;--muted:#7b7f82;--gold:#b8985a;--gold-ink:#8a6d34;--soft:#f4ecdb;--line:#e6dcc8;--on:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1d1e;--surface:#242728;--ink:#ecebe7;--muted:#a3a39d;--gold:#d2b273;--gold-ink:#d2b273;--soft:#38321f;--line:#3a3d3e;--on:#1b1d1e}}
+:root[data-theme="dark"]{--bg:#1b1d1e;--surface:#242728;--ink:#ecebe7;--muted:#a3a39d;--gold:#d2b273;--gold-ink:#d2b273;--soft:#38321f;--line:#3a3d3e;--on:#1b1d1e}
+*{box-sizing:border-box}html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,system-ui,sans-serif;line-height:1.5}
+main{max-width:680px;margin:0 auto;padding:18px 16px 110px}
+.ar{font-family:Amiri,"Noto Naskh Arabic","Traditional Arabic",serif}
+h1{font-size:1.35rem;margin:0}h2{font-size:1.05rem;margin:0 0 4px}
+.lead{color:var(--muted);font-size:.88rem;margin:2px 0 16px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.info{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;font-size:.88rem;margin-bottom:16px}
+.info ul{margin:6px 0 0;padding-left:18px}.info p{margin:0}.note{color:var(--muted);font-size:.8rem;margin-top:8px}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 6px;font-size:.85rem;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--on)}
+.sound{color:var(--gold-ink);font-weight:600;font-size:.9rem;margin:0 0 10px}
+.grid{direction:rtl;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.cell{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:2px 0 6px;font-size:2.2rem;line-height:1.9;color:var(--ink)}
+.cell.on{background:var(--soft);border-color:var(--gold)}
+.words{direction:rtl;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.words .cell{font-size:2.4rem;padding:6px 4px 10px;line-height:2}
+@media(min-width:520px){.words{grid-template-columns:repeat(4,1fr)}.words .cell{font-size:2rem}.grid{grid-template-columns:repeat(10,1fr)}}
+.speed{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);margin:0 0 12px}
+.speed button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 10px;font-size:.82rem}
+.speed button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold-ink);font-weight:600}
+.fc{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:22px 16px;text-align:center;min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.fc .w{font-size:4rem;line-height:1.8}
+.fc .rule{color:var(--gold-ink);font-weight:600}
+.prog{display:flex;justify-content:space-between;color:var(--muted);font-size:.82rem;margin-bottom:8px}
+.bar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin-bottom:14px}.bar i{display:block;height:100%;background:var(--gold)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn{border:1px solid var(--gold);background:transparent;color:var(--gold-ink);border-radius:999px;padding:9px 18px;font-weight:500}
+.btn.main{background:var(--gold);color:var(--on)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:200px;border:0;background:transparent;border-radius:10px;padding:8px 4px;font-size:.82rem;font-weight:500;color:var(--muted)}
+nav button[aria-current="page"]{background:var(--soft);color:var(--gold-ink);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Tenvini <span class="ar" lang="ar">التنوين</span></h1>
+  <p class="lead">Dyfishimi i zanoreve në fund të fjalës. Prek një shkronjë ose fjalë për ta dëgjuar.</p>
+  <div class="speed" role="group" aria-label="Shpejtësia e zërit">Zëri:
+    <button type="button" data-rate="0.75" aria-pressed="true">Normal</button>
+    <button type="button" data-rate="0.5" aria-pressed="false">Ngadalë</button>
+  </div>
+  <p class="note" id="msg" aria-live="polite"></p>
+  <div id="view"></div>
+</main>
+<nav aria-label="Seksionet">
+  <button type="button" data-tab="tables">Tenvini</button>
+  <button type="button" data-tab="ex">Ushtrimi 13</button>
+  <button type="button" data-tab="cards">Kartelat</button>
+</nav>
+<script>
+var LET="ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن و ه ء ي".split(" ");
+var TYPES={
+  fetha:{label:"Fetha",mark:"\u064B",tail:"\u0627",snd:"-EN"},
+  kesra:{label:"Kesra",mark:"\u064D",tail:"",snd:"-IN"},
+  damme:{label:"Damme",mark:"\u064C",tail:"",snd:"-UN"}};
+var WORDS=["كَثِيرًا","نَذِيرًا","ظَاهِرَةٌ","قَلِيلًا","شَجَرَةً","عَشَرَةٌ","بَيَتًا","رِزِقٍ","خَارِجٍ","صَادِقٍ","دَائِمًا","غَالِبٌ"];
+/* Regjistrimet e vërteta: AUDIO["kodi"]="skedari.mp3" (p.sh. "w3", "fetha-0"). Pa to përdoret zëri i pajisjes. */
+var AUDIO={};
+var rate=.75,tab="tables",sub="fetha",view=document.getElementById("view"),cur=null,deck=[],known=0,total=WORDS.length,flipped=false;
+
+function ruleOf(w){
+  var m=w.match(/[\u064B\u064C\u064D](?!.*[\u064B\u064C\u064D])/);
+  var k=m?(m[0]==="\u064B"?"fetha":m[0]==="\u064D"?"kesra":"damme"):"fetha";
+  return "Tenvin "+TYPES[k].label.toLowerCase()+" · "+TYPES[k].snd;
+}
+function speak(key,text,el){
+  if(cur){cur.classList.remove("on")}
+  if(el){el.classList.add("on");cur=el}
+  var done=function(){if(el)el.classList.remove("on")};
+  if(AUDIO[key]){var a=new Audio(AUDIO[key]);a.playbackRate=rate/.75;a.onended=done;a.play().catch(done);return}
+  try{
+    var s=window.speechSynthesis;if(!s)throw 0;
+    var u=new SpeechSynthesisUtterance(text);u.lang="ar-SA";u.rate=rate;
+    var v=s.getVoices().filter(function(x){return /^ar/i.test(x.lang)})[0];if(v){u.voice=v;msg("")}else msg("Kjo pajisje nuk ka zë arab të instaluar. Instaloje te cilësimet e zërit të pajisjes, ose prit regjistrimet e vërteta.");
+    u.onend=done;u.onerror=done;s.cancel();s.speak(u);
+    setTimeout(done,2500);
+  }catch(e){done()}
+}
+function msg(t){var m=document.getElementById("msg");if(m)m.textContent=t}
+function spokenL(l,t){
+  var v={fetha:"\u064E",kesra:"\u0650",damme:"\u064F"}[t];
+  if(l==="\u0621")l=(t==="kesra")?"\u0625":"\u0623";
+  return l+v+"\u0646\u0652";
+}
+function spokenW(w){
+  return w.replace(/\u064B\u0627$/,"\u064B").replace(/\u0629(?=[\u064B\u064C\u064D])/,"\u062A")
+    .replace(/\u0626/g,"\u060C \u0625")
+    .replace(/\u064B/g,"\u064E\u0646\u0652").replace(/\u064C/g,"\u064F\u0646\u0652").replace(/\u064D/g,"\u0650\u0646\u0652");
+}
+function tables(){
+  var T=TYPES[sub],h='<div class="info"><h2>Si formohet tenvini?</h2><p>Tenvini formohet me dyfishimin e zanoreve në fund të fjalës dhe shqiptohet duke i shtuar tingullin “-N” zanores bazë.</p><ul><li>Dy fetha: “-EN”</li><li>Dy kesra: “-IN”</li><li>Dy damme: “-UN”</li></ul><p class="note">Tenvini fetha pothuajse gjithmonë shoqërohet me një Elif në fund të fjalës.</p></div><div class="seg" role="group" aria-label="Lloji">';
+  Object.keys(TYPES).forEach(function(k){h+='<button type="button" data-sub="'+k+'" aria-pressed="'+(k===sub)+'">Tenvini '+TYPES[k].label.toLowerCase()+'</button>'});
+  h+='</div><p class="sound">Tingulli “'+T.snd+'”</p><div class="grid">';
+  LET.forEach(function(l,i){h+='<button type="button" class="cell ar" lang="ar" data-k="'+sub+'-'+i+'" data-t="'+l+T.mark+T.tail+'" data-s="'+spokenL(l,sub)+'" aria-label="Shkronja '+(i+1)+'">'+l+T.mark+T.tail+'</button>'});
+  view.innerHTML=h+'</div>';
+}
+function exercises(){
+  var h='<h2>Ushtrimi 13</h2><p class="lead">Leximi i fjalëve me tenvin, në të njëjtin rend si në libër (nga e djathta në të majtë).</p><div class="words">';
+  WORDS.forEach(function(w,i){h+='<button type="button" class="cell ar" lang="ar" data-k="w'+i+'" data-t="'+w+'" data-s="'+spokenW(w)+'">'+w+'</button>'});
+  view.innerHTML=h+'</div><p class="note">Detyrë nga libri: gjej fjalët me tenvin që ndeshen në faqen 40.</p>';
+}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function startDeck(){deck=shuffle(WORDS.map(function(w,i){return i}));known=0;flipped=false}
+function cards(){
+  if(!deck.length&&known===0)startDeck();
+  if(!deck.length){
+    view.innerHTML='<div class="fc"><h2>Urime! Ky raund përfundoi.</h2><p class="lead">I dhatë përgjigje të gjitha '+total+' kartelave.</p><button type="button" class="btn main" id="again">Fillo një raund të ri</button></div>';return}
+  var i=deck[0],w=WORDS[i];
+  var h='<div class="prog"><span>Mësuar '+known+' nga '+total+'</span><span>Mbeten '+deck.length+'</span></div><div class="bar"><i style="width:'+(known/total*100)+'%"></i></div><div class="fc"><div class="w ar" lang="ar">'+w+'</div>';
+  if(flipped)h+='<div class="rule">'+ruleOf(w)+'</div>';
+  h+='<div class="row"><button type="button" class="btn" id="hear" data-k="w'+i+'" data-t="'+w+'" data-s="'+spokenW(w)+'">Dëgjo</button>';
+  h+=flipped?'</div><div class="row"><button type="button" class="btn" id="miss">Ma përsërit</button><button type="button" class="btn main" id="got">E di</button></div>':'<button type="button" class="btn main" id="flip">Shiko rregullën</button></div>';
+  view.innerHTML=h+'</div><p class="note">Lexoje fjalën me zë, pastaj shiko rregullën dhe vlerëso veten.</p>';
+}
+function render(){
+  Array.prototype.forEach.call(document.querySelectorAll("nav button"),function(b){b.setAttribute("aria-current",b.dataset.tab===tab?"page":"false")});
+  if(tab==="tables")tables();else if(tab==="ex")exercises();else cards();
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;render();window.scrollTo(0,0);return}
+  if(b.dataset.sub){sub=b.dataset.sub;render();return}
+  if(b.dataset.rate){rate=parseFloat(b.dataset.rate);Array.prototype.forEach.call(document.querySelectorAll(".speed button"),function(x){x.setAttribute("aria-pressed",x===b)});return}
+  if(b.dataset.t){speak(b.dataset.k,b.dataset.s||b.dataset.t,b);return}
+  if(b.id==="flip"){flipped=true;cards()}
+  else if(b.id==="got"){deck.shift();known++;flipped=false;cards()}
+  else if(b.id==="miss"){deck.push(deck.shift());flipped=false;cards()}
+  else if(b.id==="again"){startDeck();cards()}
+});
+if(window.speechSynthesis)speechSynthesis.getVoices();
+render();
+</script>
+</body>
+</html>
